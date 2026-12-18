@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yıllık Birikim Takip</title>
+  <meta name="description" content="Yıllık birikim hedefinizi belirleyin, aylık para giriş ve çıkışlarınızı takip edin.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">₺</span>
+      <h1>Yıllık Birikim Takip</h1>
+    </div>
+    <div class="topbar-actions">
+      <label class="year-select">
+        <span class="sr-only">Yıl</span>
+        <button type="button" class="icon-btn" id="prevYear" aria-label="Önceki yıl">‹</button>
+        <select id="yearSelect" aria-label="Yıl seçin"></select>
+        <button type="button" class="icon-btn" id="nextYear" aria-label="Sonraki yıl">›</button>
+      </label>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Temayı değiştir" title="Temayı değiştir">◐</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Özet kartları -->
+    <section class="cards" aria-label="Özet">
+      <article class="card">
+        <h2>Yıllık Hedef</h2>
+        <p class="big" id="goalValue">—</p>
+        <form id="goalForm" class="inline-form">
+          <input type="number" id="goalInput" min="0" step="0.01" placeholder="Hedef tutar (₺)" aria-label="Yıllık hedef tutarı">
+          <button type="submit" class="btn">Kaydet</button>
+        </form>
+      </article>
+      <article class="card">
+        <h2>Toplam Birikim</h2>
+        <p class="big" id="totalValue">₺0,00</p>
+        <p class="muted" id="flowValue">Giriş ₺0 · Çıkış ₺0</p>
+      </article>
+      <article class="card">
+        <h2>İlerleme</h2>
+        <p class="big" id="progressValue">%0</p>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p class="muted" id="remainingValue">Hedef belirlenmedi</p>
+      </article>
+      <article class="card">
+        <h2>Aylık Gereken</h2>
+        <p class="big" id="neededValue">—</p>
+        <p class="muted" id="avgValue">Aylık ortalama: ₺0</p>
+      </article>
+    </section>
+
+    <div class="grid">
+      <!-- Yeni kayıt -->
+      <section class="panel" aria-labelledby="entryTitle">
+        <h2 id="entryTitle">Yeni Kayıt</h2>
+        <form id="entryForm" class="entry-form">
+          <div class="type-toggle" role="radiogroup" aria-label="Kayıt türü">
+            <label><input type="radio" name="type" value="in" checked> <span>Para Girişi</span></label>
+            <label><input type="radio" name="type" value="out"> <span>Para Çıkışı</span></label>
+          </div>
+          <label>Tutar (₺)
+            <input type="number" id="amount" min="0.01" step="0.01" required placeholder="0,00">
+          </label>
+          <label>Tarih
+            <input type="date" id="date" required>
+          </label>
+          <label>Kategori
+            <select id="category">
+              <option>Maaş</option>
+              <option>Ek Gelir</option>
+              <option>Altın</option>
+              <option>Döviz</option>
+              <option>Yatırım</option>
+              <option>Acil Durum</option>
+              <option>Diğer</option>
+            </select>
+          </label>
+          <label>Açıklama
+            <input type="text" id="note" maxlength="120" placeholder="İsteğe bağlı">
+          </label>
+          <button type="submit" class="btn btn-primary">Ekle</button>
+          <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <!-- Grafik -->
+      <section class="panel" aria-labelledby="chartTitle">
+        <div class="panel-head">
+          <h2 id="chartTitle">Aylık Görünüm</h2>
+          <div class="legend">
+            <span><i class="dot dot-in"></i>Net birikim</span>
+            <span><i class="dot dot-line"></i>Kümülatif</span>
+            <span><i class="dot dot-goal"></i>Hedef</span>
+          </div>
+        </div>
+        <canvas id="chart" height="260" aria-label="Aylık birikim grafiği" role="img"></canvas>
+        <div id="chartTip" class="chart-tip" hidden></div>
+      </section>
+    </div>
+
+    <!-- Aylar tablosu -->
+    <section class="panel" aria-labelledby="monthsTitle">
+      <h2 id="monthsTitle">Aylara Göre Dağılım</h2>
+      <div class="table-wrap">
+        <table class="months">
+          <thead>
+            <tr><th>Ay</th><th class="num">Giriş</th><th class="num">Çıkış</th><th class="num">Net</th><th class="num">Kümülatif</th></tr>
+          </thead>
+          <tbody id="monthsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Kayıtlar -->
+    <section class="panel" aria-labelledby="listTitle">
+      <div class="panel-head">
+        <h2 id="listTitle">Kayıtlar</h2>
+        <div class="filters">
+          <input type="search" id="search" placeholder="Ara…" aria-label="Kayıtlarda ara">
+          <select id="monthFilter" aria-label="Aya göre filtrele"><option value="">Tüm aylar</option></select>
+          <select id="categoryFilter" aria-label="Kategoriye göre filtrele"><option value="">Tüm kategoriler</option></select>
+        </div>
+      </div>
+      <ul class="entries" id="entries"></ul>
+      <p class="empty" id="emptyMsg">Bu yıl için henüz kayıt yok. İlk birikiminizi ekleyin!</p>
+    </section>
+
+    <!-- Veri -->
+    <section class="panel data-panel" aria-labelledby="dataTitle">
+      <h2 id="dataTitle">Veri Yönetimi</h2>
+      <p class="muted">Veriler yalnızca bu tarayıcıda saklanır. Yedek almak için dışa aktarın.</p>
+      <div class="data-actions">
+        <button type="button" class="btn" id="exportJson">JSON Yedek İndir</button>
+        <button type="button" class="btn" id="exportCsv">CSV (Excel) İndir</button>
+        <label class="btn file-btn">JSON Yedek Yükle
+          <input type="file" id="importJson" accept="application/json,.json" hidden>
+        </label>
+        <button type="button" class="btn btn-danger" id="clearYear">Bu Yılı Sıfırla</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">Yıllık Birikim Takip · Verileriniz cihazınızda kalır</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
